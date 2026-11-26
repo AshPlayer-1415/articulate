@@ -27,6 +27,35 @@ test('interactive profile creation uses choices and an explicit review, without 
   throw new Error('Unexpected UI question: '+question);
  }};await runModesMenu({directory:f.directory,ui});const store=new ActivityStore(f.directory);try{const mode=new WorkModes(store).find('Work');assert(mode);assert.deepEqual(mode.projects,[f.info.id]);assert.deepEqual(mode.sources,[]);assert.equal(store.observations().length,0);assert.equal(store.clients().length,0);assert(messages.some(m=>m.includes('upgrades')));}finally{store.close();}
 }));
+test('a zero-project first attempt can be cancelled or recovered without a phantom profile',async()=>{
+  await fixture(async f=>{
+    let menu=0;const messages=[];const ui={welcome(){},section(){},note:x=>messages.push(x),success:x=>messages.push(x),ask:async q=>{
+      if(q==='What would you like to do?')return menu++===0?'create':'back';
+      if(q.startsWith('Profile name'))return 'Cancelled';
+      if(q==='Which projects belong to this profile?')return [];
+      if(q==='How would you like to choose a project?')return 'cancel';
+      throw new Error('Unexpected question: '+q);
+    }};
+    await runModesMenu({directory:f.directory,ui});
+    assert(messages.some(x=>x.includes('No projects selected')));
+    assert.equal((await f.cli(['mode','list'])).modes.length,0);
+  });
+  await fixture(async f=>{
+    let menu=0;const ui={welcome(){},section(){},note(){},success(){},ask:async q=>{
+      if(q==='What would you like to do?')return menu++===0?'create':'back';
+      if(q.startsWith('Profile name'))return 'Recovered';
+      if(q==='Which projects belong to this profile?')return [];
+      if(q==='How would you like to choose a project?')return 'other';
+      if(q==='Project folder (absolute path):')return f.project;
+      if(q==='Task focus')return 'all';
+      if(q.startsWith('Preference,'))return '';
+      if(q==='Save this profile?')return 'yes';
+      throw new Error('Unexpected question: '+q);
+    }};
+    await runModesMenu({directory:f.directory,ui});
+    const store=new ActivityStore(f.directory);try{assert.deepEqual(new WorkModes(store).find('Recovered').projects,[f.info.id]);}finally{store.close();}
+  });
+});
 test('invalid JSON does not echo input and does not create a profile',()=>fixture(async f=>{
  const file=path.join(f.root,'broken.json'),marker='SYNTHETIC_DO_NOT_ECHO';await writeFile(file,'{"'+marker+'":');await assert.rejects(()=>f.cli(['mode','create','--input',file,'--project',f.project,'--approve']),error=>!error.message.includes(marker)&&error.message==='Invalid JSON input');assert.equal((await f.cli(['mode','list'])).modes.length,0);
 }));

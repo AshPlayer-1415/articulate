@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {mkdtemp,mkdir,readFile,readdir,rm} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -23,11 +23,12 @@ try{
   const prefix=path.join(temp,'global install');await mkdir(prefix);
   run(['install','--global','--prefix',prefix,path.join(temp,packed.filename),'--ignore-scripts','--offline','--no-audit','--no-fund']);
   const install=path.join(prefix,...(process.platform==='win32'?[]:['lib']),'node_modules','articulate-local');
-  const help=execFileSync(process.execPath,[path.join(install,'bin/articulate.mjs'),'help'],{env,encoding:'utf8'});assert.match(help,/activity all/);checks.push('installed CLI works without source files or runtime dependencies');
+  const help=execFileSync(process.execPath,[path.join(install,'bin/articulate.mjs'),'help'],{env,encoding:'utf8'});assert.match(help,/articulate all/);assert.match(help,/no account required/);checks.push('installed CLI works without source files or runtime dependencies');
+  for(const args of [['login'],['account','status','--online']]){const attempt=spawnSync(process.execPath,[path.join(install,'bin/articulate.mjs'),...args],{env,encoding:'utf8',timeout:30000});assert.notEqual(attempt.status,0);assert.match(attempt.stderr,/Account sign-in is not in this local pilot/);assert.match(attempt.stderr,/articulate project/);}checks.push('installed CLI explains unavailable account commands before parsing unsupported options');
   const shim=path.join(prefix,process.platform==='win32'?'articulate.cmd':'bin/articulate');
   const shimHelp=process.platform==='win32'?execFileSync(process.env.ComSpec??'cmd.exe',['/d','/s','/c',`""${shim}" help"`],{env,encoding:'utf8',windowsVerbatimArguments:true,timeout:30000}):execFileSync(shim,['help'],{env,encoding:'utf8'});
-  assert.match(shimHelp,/activity connect/);checks.push('native global command shim works from a path containing spaces');
-  if(process.platform==='win32'){const psHelp=execFileSync('pwsh',['-NoProfile','-NonInteractive','-Command',"& '"+shim.replaceAll("'","''")+"' help; exit $LASTEXITCODE"],{env,encoding:'utf8',timeout:30000});assert.match(psHelp,/activity connect/);checks.push('PowerShell invokes the explicit .cmd shim without an execution-policy change');}
+  assert.match(shimHelp,/articulate connect/);checks.push('native global command shim works from a path containing spaces');
+  if(process.platform==='win32'){const psHelp=execFileSync('pwsh',['-NoProfile','-NonInteractive','-Command',"& '"+shim.replaceAll("'","''")+"' help; exit $LASTEXITCODE"],{env,encoding:'utf8',timeout:30000});assert.match(psHelp,/articulate connect/);checks.push('PowerShell invokes the explicit .cmd shim without an execution-policy change');}
   const metadata=JSON.parse(await readFile(path.join(install,'package.json'),'utf8'));assert.equal(metadata.version,release.version);assert.equal(metadata.private,false);assert.equal(metadata.dependencies,undefined);
   const directory=path.join(temp,'profile');const author=new ArticulateLocalService(directory);
   await author.saveStyles({styles:[{name:'Synthetic brief',responseShape:'Lead with the answer and essential caveat.',isDefault:true}],localStorageConsent:true,userApproved:true});

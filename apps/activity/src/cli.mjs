@@ -10,36 +10,45 @@ import {analyzeActivity} from './analysis.mjs';
 import {enrollClient,reviewLocalMemory,clientConfiguration} from './memory.mjs';
 import {createTerminal,confirmChoices} from './terminal.mjs';
 
-const HELP=`Articulate local activity and memory (explicit local commands)
+const HELP=`Articulate local pilot · no account required
 
-  activity project [PROJECT_DIRECTORY]      Guided setup for one repository (defaults to the current directory)
-  activity all                              Guided setup across projects; agents are detected automatically
-  activity refresh                          Process previously approved sources; save shared analysis
-  activity report                           Show coverage and refresh status
-  activity insights [--examples] [--path ABSOLUTE_NEW_FILE]  Local wording/count report from retained approved activity
-  activity job --input EXPORT.json --policy SCOPE.json --path NEW_REPORT.json [--container]  Bounded offline processing; proposals only
-  activity connect                          Install prepared host configurations after confirmation
-  activity modes                            Profiles, independent sharing and versioned shortcuts
-  activity mode list                        Advanced profile commands: articulate modes
-  activity workflow list --mode NAME        List a profile's saved procedures
-  activity privacy                          Storage information and local erasure choices
-  activity status
-  activity discover                         Metadata only; does not read transcript contents
-  activity source add --kind codex|claude-code|cursor --path ABSOLUTE_PATH --project PROJECT_ID [--project-path ABSOLUTE_PROJECT] [--since ISO_DATE] [--retain-content] [--retention-days 30] --approve
-  activity source list
-  activity source pause|resume|remove --id SOURCE_ID --approve
-  activity import --source SOURCE_ID [--limit 1000] [--all]
-  activity analyze [--engine explicit|ollama|compatible] [--model INSTALLED_LOCAL_MODEL] [--endpoint http://127.0.0.1:11434] [--provider-config ABSOLUTE_JSON] [--allow-remote-analysis] [--project PROJECT_ID] [--limit 40] [--all] [--reset --approve]
-  activity review list [--status proposed|approved|rejected] [--project PROJECT_ID] [--limit 100] [--after MEMORY_ID]
-  activity review approve|reject|edit --id MEMORY_ID --revision CURRENT_REVISION [--rule RULE] [--scope user|project|session] [--project PROJECT_ID] [--session SESSION_ID] [--expires ISO_DATE] --approve
-  activity rollback --revision REVISION --expected-revision CURRENT_REVISION --approve
-  activity client add --id CLIENT_ID --name NAME [--projects PROJECT_ID,PROJECT_ID] --approve
-  activity client list
-  activity client config --id CLIENT_ID --host codex|cursor|claude [--server ABSOLUTE_SERVER]
-  activity client permissions --id CLIENT_ID
-  activity client revoke --id CLIENT_ID --approve
-  activity export --path ABSOLUTE_NEW_FILE --approve
-  activity erase --confirmation "DELETE LOCAL ARTICULATE DATA" --approve
+Start here:
+  articulate doctor                         Check this terminal's Node.js version
+  articulate project [PROJECT_DIRECTORY]   Review one project (current folder by default)
+  articulate all                            Review local work across projects
+  articulate connect                        Connect selected agents after setup
+
+Account sign-in is a separate preview. This installed pilot works locally and
+does not include articulate login, logout or account commands. See the guide:
+https://ashplayer-1415.github.io/articulate/docs/
+
+Advanced local commands:
+
+  articulate refresh                          Process previously approved sources; save shared analysis
+  articulate report                           Show coverage and refresh status
+  articulate insights [--examples] [--path ABSOLUTE_NEW_FILE]  Local wording/count report from retained approved activity
+  articulate job --input EXPORT.json --policy SCOPE.json --path NEW_REPORT.json [--container]  Bounded offline processing; proposals only
+  articulate modes                            Profiles, independent sharing and versioned shortcuts
+  articulate mode list                        Advanced profile commands: articulate modes
+  articulate workflow list --mode NAME        List a profile's saved procedures
+  articulate privacy                          Storage information and local erasure choices
+  articulate status
+  articulate discover                         Metadata only; does not read transcript contents
+  articulate source add --kind codex|claude-code|cursor --path ABSOLUTE_PATH --project PROJECT_ID [--project-path ABSOLUTE_PROJECT] [--since ISO_DATE] [--retain-content] [--retention-days 30] --approve
+  articulate source list
+  articulate source pause|resume|remove --id SOURCE_ID --approve
+  articulate import --source SOURCE_ID [--limit 1000] [--all]
+  articulate analyze [--engine explicit|ollama|compatible] [--model INSTALLED_LOCAL_MODEL] [--endpoint http://127.0.0.1:11434] [--provider-config ABSOLUTE_JSON] [--allow-remote-analysis] [--project PROJECT_ID] [--limit 40] [--all] [--reset --approve]
+  articulate review list [--status proposed|approved|rejected] [--project PROJECT_ID] [--limit 100] [--after MEMORY_ID]
+  articulate review approve|reject|edit --id MEMORY_ID --revision CURRENT_REVISION [--rule RULE] [--scope user|project|session] [--project PROJECT_ID] [--session SESSION_ID] [--expires ISO_DATE] --approve
+  articulate rollback --revision REVISION --expected-revision CURRENT_REVISION --approve
+  articulate client add --id CLIENT_ID --name NAME [--projects PROJECT_ID,PROJECT_ID] --approve
+  articulate client list
+  articulate client config --id CLIENT_ID --host codex|cursor|claude [--server ABSOLUTE_SERVER]
+  articulate client permissions --id CLIENT_ID
+  articulate client revoke --id CLIENT_ID --approve
+  articulate export --path ABSOLUTE_NEW_FILE --approve
+  articulate erase --confirmation "DELETE LOCAL ARTICULATE DATA" --approve
 
 Set ARTICULATE_DATA_DIR to an absolute test directory for clean trials. Client
 enrollment disables the old global disclosure grant; upgrade all host packs first.
@@ -63,6 +72,7 @@ function argumentsOf(values) {
 function approved(options){if(options.approve!==true)throw new Error('This local change requires --approve after reviewing the selected data or action');}
 function integer(value,fallback) {if(value===undefined)return fallback;if(!/^\d+$/.test(value))throw new Error('Expected an integer');return Number(value);}
 export async function runActivityCli(argv=process.argv.slice(2),{serverEntry=null,output=console.log,progress=console.error,welcomeShown=false}={}) {
+  if(['login','logout','account'].includes(argv[0]))throw new Error('Account sign-in is not in this local pilot. Run articulate project /path/to/your-project or articulate all to begin without an account. Account preview: https://ashplayer-1415.github.io/articulate/connect/');
   if(['modes','mode','workflow'].includes(argv[0])){const {runModesCli}=await import('./modes-cli.mjs');return runModesCli(argv,{serverEntry,output,progress,welcomeShown});}
   const {positional,options:o}=argumentsOf(argv);
   let [command,action]=positional;
@@ -108,7 +118,7 @@ export async function runActivityCli(argv=process.argv.slice(2),{serverEntry=nul
   if(command==='report') {
     const {sharedAnalysis}=await import('./shared-analysis.mjs');const report=await withActivityStore(directory,s=>sharedAnalysis(s));
     const ui=createTerminal();if(!ui.interactive)return show(report);
-    try{if(!welcomeShown)ui.welcome();ui.section('✓','Your saved profile summary');ui.note(`${report.analyzedEvents.toLocaleString('en-US')} activity records checked · ${report.pendingEvents.toLocaleString('en-US')} still pending`);for(const [kind,count] of Object.entries(report.agents))ui.note(`${kind}: ${count.analyzed.toLocaleString('en-US')} checked`);ui.note(`${report.workingRules.length} reviewed preferences · ${report.pendingReview} waiting for review`);if(report.failedSources||report.sourcesWithGaps)ui.warning(`${report.failedSources} files could not be read · ${report.sourcesWithGaps} have skipped records`);if(report.excludedSources)ui.note(`${report.excludedSources} auxiliary or control-only files excluded from preference evidence`);ui.note('Full summary: '+path.join(directory,'analysis.md'));return report;}finally{ui.close();}
+    try{if(!welcomeShown)ui.welcome();ui.section('·','Your saved profile summary');ui.note(`${report.analyzedEvents.toLocaleString('en-US')} activity records checked · ${report.pendingEvents.toLocaleString('en-US')} still pending`);for(const [kind,count] of Object.entries(report.agents))ui.note(`${kind}: ${count.analyzed.toLocaleString('en-US')} checked`);ui.note(`${report.workingRules.length} reviewed preferences · ${report.pendingReview} waiting for review`);if(report.failedSources||report.sourcesWithGaps)ui.warning(`${report.failedSources} files could not be read · ${report.sourcesWithGaps} have skipped records`);if(report.excludedSources)ui.note(`${report.excludedSources} auxiliary or control-only files excluded from preference evidence`);if(!report.analyzedEvents&&!report.pendingEvents&&!report.workingRules.length){ui.note('Nothing has been reviewed yet. Run articulate project /path/to/your-project or articulate all to choose local work.');ui.note('A named profile alone does not import activity or approve agent sharing.');}else ui.note('Full summary: '+path.join(directory,'analysis.md'));return report;}finally{ui.close();}
   }
   if(command==='insights') {
     if(positional.length!==1)throw new Error('Use insights [--examples] [--path ABSOLUTE_NEW_FILE]');
@@ -122,7 +132,20 @@ export async function runActivityCli(argv=process.argv.slice(2),{serverEntry=nul
   if(command==='connect') {
     const {connectHosts}=await import('./connections.mjs');const terminal=o.approve?null:createTerminal();
     try {
-      if(terminal?.interactive){if(!welcomeShown)terminal.welcome();terminal.section('1 / 1','Connect your agents');const {connectInteractively}=await import('./connection-flow.mjs');return await connectInteractively(directory,{ui:terminal,serverEntry,output:terminal.write});}
+      if(terminal?.interactive){
+        if(!welcomeShown)terminal.welcome();
+        const ready=await withActivityStore(directory,s=>Boolean(s.db&&s.clientMode));
+        if(!ready){
+          terminal.section('First, choose your scope','Your agents connect after local setup');
+          terminal.note('Choose a project or all local work, then review what Articulate may use. Agent sharing still needs its own approval.');
+          const next=await terminal.ask('What would you like to set up?',{choices:[{value:'project',label:'One project',hint:'Choose its folder explicitly.'},{value:'all',label:'My work across projects'},{value:'cancel',label:'Back / exit'}]});
+          if(next==='cancel')return {status:'cancelled'};
+          const folder=next==='project'?(await terminal.ask('Project folder (absolute path):')).trim():null;
+          if(next==='project'&&!path.isAbsolute(folder)){terminal.note('Choose an absolute project folder. Nothing was changed.');return {status:'cancelled'};}
+          return runActivityCli(next==='project'?['project',folder]:['all'],{serverEntry,output,progress,welcomeShown:true});
+        }
+        terminal.section('1 / 1','Connect your agents');const {connectInteractively}=await import('./connection-flow.mjs');return await connectInteractively(directory,{ui:terminal,serverEntry,output:terminal.write});
+      }
       return show(await connectHosts(directory,{approved:o.approve===true,ask:terminal?.ask,output,serverEntry}));
     }finally{terminal?.close();}
   }
@@ -193,5 +216,5 @@ export async function runActivityCli(argv=process.argv.slice(2),{serverEntry=nul
     const data=await withActivityStore(directory,s=>({schemaVersion:1,revision:s.revision,observations:s.db?s.db.prepare('SELECT body FROM observations ORDER BY id').all().map(r=>JSON.parse(r.body)):[],note:'Derived memory only. Raw activity and client credentials are excluded.'}));
     await writeFile(o.path,JSON.stringify(data,null,2)+'\n',{flag:'wx',mode:0o600});return show({exported:true,observations:data.observations.length});
   }
-  throw new Error('Unknown activity command; run activity help');
+  throw new Error('Unknown Articulate command; run articulate help');
 }
