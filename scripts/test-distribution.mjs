@@ -11,19 +11,21 @@ import {prepareConnections,connectHosts} from '../apps/activity/src/connections.
 import {clientConfiguration} from '../apps/activity/src/memory.mjs';
 import {readClientCredentials,withActivityStore} from '../packages/storage-local/src/activity.js';
 import release from '../release.json' with {type:'json'};
+import {parsePackResult} from './canonical-package.mjs';
 const root=process.cwd(),temp=await mkdtemp(path.join(os.tmpdir(),'articulate distribution '));
 const npm=process.env.npm_execpath;if(!npm)throw new Error('Run with npm run test:distribution');
 const checks=[];const env={...process.env,ARTICULATE_DATA_DIR:path.join(temp,'unused'),ARTICULATE_EXTENSION_DATA_DIR:'',ARTICULATE_CLIENT_ID:'',ARTICULATE_CLIENT_TOKEN_FILE:'',ARTICULATE_LOCAL_MODEL:''};
 const run=(args,cwd=root)=>execFileSync(process.execPath,[npm,...args],{cwd,env,encoding:'utf8',timeout:180000,stdio:['ignore','pipe','pipe']});
 const report={version:release.version,node:process.version,platform:process.platform,arch:process.arch,passed:false,checks,realHostGuiTested:false,syntheticDataOnly:true};
 try{
-  const packed=JSON.parse(run(['pack','./dist/local','--json','--ignore-scripts','--pack-destination',temp]))[0];
+  const packed=parsePackResult(run(['pack','./dist/local','--json','--ignore-scripts','--pack-destination',temp]));
   const expected=['LICENSE','NOTICE','README.md','THIRD_PARTY_NOTICES.txt','bin/articulate.mjs','package.json','server/index.mjs'];
   assert.deepEqual(packed.files.map(f=>f.path).sort(),expected.sort());checks.push('npm tarball contains exactly seven code/license files');
   const prefix=path.join(temp,'global install');await mkdir(prefix);
   run(['install','--global','--prefix',prefix,path.join(temp,packed.filename),'--ignore-scripts','--offline','--no-audit','--no-fund']);
   const install=path.join(prefix,...(process.platform==='win32'?[]:['lib']),'node_modules','articulate-local');
   const help=execFileSync(process.execPath,[path.join(install,'bin/articulate.mjs'),'help'],{env,encoding:'utf8'});assert.match(help,/articulate all/);assert.match(help,/no account required/);checks.push('installed CLI works without source files or runtime dependencies');
+  const doctor=JSON.parse(execFileSync(process.execPath,[path.join(install,'bin/articulate.mjs'),'doctor','--json'],{env,encoding:'utf8'}));assert.equal(doctor.ready,true);assert.equal(doctor.version,release.version);assert.equal(doctor.profileRead,false);assert.equal(doctor.networkRequests,false);checks.push('installed doctor reports runtime readiness without reading a profile or requesting the network');
   for(const args of [['login'],['account','status','--online']]){const attempt=spawnSync(process.execPath,[path.join(install,'bin/articulate.mjs'),...args],{env,encoding:'utf8',timeout:30000});assert.notEqual(attempt.status,0);assert.match(attempt.stderr,/Account sign-in is not in this local pilot/);assert.match(attempt.stderr,/articulate project/);}checks.push('installed CLI explains unavailable account commands before parsing unsupported options');
   const shim=path.join(prefix,process.platform==='win32'?'articulate.cmd':'bin/articulate');
   const shimHelp=process.platform==='win32'?execFileSync(process.env.ComSpec??'cmd.exe',['/d','/s','/c',`""${shim}" help"`],{env,encoding:'utf8',windowsVerbatimArguments:true,timeout:30000}):execFileSync(shim,['help'],{env,encoding:'utf8'});

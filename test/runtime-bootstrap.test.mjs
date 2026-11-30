@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
 import {runtimeSupported,launch} from '../bin/articulate.mjs';
 
-const metadata={name:'articulate-local',version:'0.0.1',engines:{node:'^22.23.4 || ^24.22.2 || ^26.13.0'}};
+const metadata={name:'articulate-local',version:'2.3.0-beta.2',engines:{node:'^22.23.4 || ^24.22.2 || ^26.13.0'}};
 
 test('the installed CLI refuses the friend’s unsupported Node patch before starting its service',()=>{
   assert.equal(runtimeSupported('v24.15.0',metadata.engines.node),false);
@@ -19,5 +19,6 @@ test('the installed CLI refuses the friend’s unsupported Node patch before sta
     assert.match(messages.join('\n'),/24\.15\.0/);
     assert.match(messages.join('\n'),/24\.22\.2/);
     assert.match(messages.join('\n'),/nodejs\.org\/en\/download/);
+    assert.match(messages.join('\n'),/articulate-local@2\.3\.0-beta\.2/);
   }finally{process.exitCode=prior;}
 });

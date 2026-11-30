@@ -13,6 +13,7 @@ import {prepareConnections} from '../apps/activity/src/connections.mjs';
 import {clientConfiguration} from '../apps/activity/src/memory.mjs';
 import {readClientCredentials} from '../packages/storage-local/src/activity.js';
 import release from '../release.json' with {type:'json'};
+import {parsePackResult} from './canonical-package.mjs';
 
 const root=process.cwd(),temp=await mkdtemp(path.join(os.tmpdir(),'articulate modes distribution '));
 const checks=[],clients=[];
@@ -26,7 +27,7 @@ const decode=result=>{assert(!result.isError,result.content?.[0]?.text);return J
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 try{
  await mkdir(project);await mkdir(path.join(project,'docs'));const documentation=path.join(project,'docs','security.md');await writeFile(documentation,'Reviewed synthetic authorization checklist.');
- const packed=JSON.parse(npmRun(['pack','./dist/local','--json','--ignore-scripts','--pack-destination',temp]))[0];
+ const packed=parsePackResult(npmRun(['pack','./dist/local','--json','--ignore-scripts','--pack-destination',temp]));
  assert.equal(packed.files.length,7);const prefix=path.join(temp,'global installation');
  npmRun(['install','--global','--prefix',prefix,path.join(temp,packed.filename),'--ignore-scripts','--offline','--no-audit','--no-fund']);
  const installed=path.join(prefix,...(process.platform==='win32'?[]:['lib']),'node_modules','articulate-local');

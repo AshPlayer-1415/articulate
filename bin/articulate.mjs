@@ -19,13 +19,13 @@ export function runtimeSupported(version,range){
   return branches.some(value=>{const floor=parts(value.slice(1));return order(actual,floor)>=0&&order(actual,[floor[0]+1,0,0])<0;});
 }
 
-export function runtimeMessage(version,range){
+export function runtimeMessage(version,range,packageVersion){
   return ['articulate. · Update Node.js before continuing','',
     'This terminal uses Node.js '+version+'. The installed package requires '+range+'.',
     'npm may say the package installed even when it reports EBADENGINE.',
     '', '1. Install a supported Node.js LTS patch: '+NODE_DOWNLOAD,
     '2. Open a new terminal; check node --version and npm --version.',
-    '3. Under that runtime run npm i -g articulate-local@pilot again.',
+    '3. Under that runtime run npm i -g articulate-local@'+(packageVersion??'pilot')+' again.',
     '4. In your project folder run articulate.',
     '', 'Changing project folders alone does not update Node.js.',
     'Setup help: '+DOCS].join('\n');
@@ -37,11 +37,11 @@ export function launch({root,argv=process.argv.slice(2),version=process.version,
   if(argv[0]==='doctor'){
     const report={ready,node:version,requiredNode:range??null,package:metadata?.name??null,version:metadata?.version??null,help:DOCS,profileRead:false,networkRequests:false};
     if(argv.includes('--json'))console.log(JSON.stringify(report,null,2));
-    else console.log(ready?'articulate. · Runtime ready\nNode.js '+version+' satisfies '+range+'.\nNext: run articulate from your project folder.':runtimeMessage(version,range));
+    else console.log(ready?'articulate. · Runtime ready\nNode.js '+version+' satisfies '+range+'.\nNext: run articulate from your project folder.':runtimeMessage(version,range,metadata?.version));
     if(!ready)process.exitCode=1;
     return null;
   }
-  if(!ready){write(runtimeMessage(version,range??'a supported Node.js LTS version'));process.exitCode=1;return null;}
+  if(!ready){write(runtimeMessage(version,range??'a supported Node.js LTS version',metadata?.version));process.exitCode=1;return null;}
   const bundle=[path.join(root,'server/index.mjs'),path.join(root,'dist/local/server/index.mjs')].find(existsSync);
   const source=path.join(root,'apps/activity/src/index.mjs');
   if(!bundle&&!existsSync(source)){write('Articulate build is missing. Reinstall from the published package.\nSetup help: '+DOCS);process.exitCode=1;return null;}

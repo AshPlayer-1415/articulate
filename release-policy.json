@@ -133,8 +133,8 @@
     },
     {
       "path": "adapters/claude/mcpb/manifest.json",
-      "size": 2252,
-      "sha256": "51dc40128a766f9815e102d4eef26829fac089a0c71d390fb8d9fdd6864d8cca",
+      "size": 2282,
+      "sha256": "b87d0697d17ddf5df3984224391ac2be48e5eafaaa3e4922a18a0d2bc56dbde0",
       "mode": "100644"
     },
     {
@@ -151,8 +151,8 @@
     },
     {
       "path": "apps/activity/src/cli.mjs",
-      "size": 20980,
-      "sha256": "6ee8a9cde5a373c1dbdb0ad2548e7f440837de4bc23eddbfcb9ed1d088f2b698",
+      "size": 22927,
+      "sha256": "d769995748b7349d4328fd5130329cea27f5702939577849626b3a1bd2f641c6",
       "mode": "100644"
     },
     {
@@ -223,8 +223,8 @@
     },
     {
       "path": "apps/activity/src/modes-cli.mjs",
-      "size": 20854,
-      "sha256": "03785331378f8b5b8ea05d12fe317233b7ea9c2774ff4eb3105211c987b2025d",
+      "size": 21542,
+      "sha256": "39efcfd58ac929204e2a28f8c4b2cf493c8e6d51aec46c149ebe0fc0ffc5a21c",
       "mode": "100644"
     },
     {
@@ -325,8 +325,8 @@
     },
     {
       "path": "apps/activity/test/modes-cli.test.mjs",
-      "size": 4365,
-      "sha256": "cdd6a3fbf4a14f626c7928228a4753132de566a041307b7d335956ecaba7870d",
+      "size": 6007,
+      "sha256": "6ccf419d51ada88590f044859432b9795a15527eebba299ecd50f7d16b8357ff",
       "mode": "100644"
     },
     {
@@ -379,8 +379,8 @@
     },
     {
       "path": "apps/mcp/package.json",
-      "size": 613,
-      "sha256": "85d284aa78aa460e7452801a154cba35e9083bbe031669bd11073130719ff99f",
+      "size": 620,
+      "sha256": "64bdd3d74e27b7c6debe80b3219decc43911aafc0b602b2e6cd97343b9bef737",
       "mode": "100644"
     },
     {
@@ -493,8 +493,8 @@
     },
     {
       "path": "bin/articulate.mjs",
-      "size": 1003,
-      "sha256": "bdcdd18e18721896530bef3ccf2f44ceba362fd3f31158b9b1a39d391782a512",
+      "size": 3948,
+      "sha256": "cfd16d74528d63e869149606517a5cc8cb32bc990c8c2f176f8e3e2c894f5501",
       "mode": "100755"
     },
     {
@@ -600,6 +600,12 @@
       "mode": "100644"
     },
     {
+      "path": "docs/releases/2.3.0-beta.2.md",
+      "size": 1125,
+      "sha256": "fe2c9f9879234dd3615eb2acd961a7991b0b265e374ed50478520f1dbddcdeba",
+      "mode": "100644"
+    },
+    {
       "path": "docs/research/2026-11-01-work-modes.md",
       "size": 5586,
       "sha256": "176306b3ced13ed4354bc92d1dbc1e91916acdeb3d3510a3fb5abe000a5557db",
@@ -637,14 +643,14 @@
     },
     {
       "path": "package-lock.json",
-      "size": 22908,
-      "sha256": "5845fde3ed73bec9c2c0d832e629e72561ba8899e59acf975b15b2a92d2ce55c",
+      "size": 22929,
+      "sha256": "3645c25d7f48b66d5255227f9f4b7065fdbf0c00a056a4847a26935729e04c5e",
       "mode": "100644"
     },
     {
       "path": "package.json",
-      "size": 1530,
-      "sha256": "1d6f6dbe24c985a88f01ecadeb7a54fd472ba4721dfc2ff2b9c6a4fd5567b304",
+      "size": 1537,
+      "sha256": "fb3f0edbc2c2940c3b1b1fad4b0dbea76398ec754ca3e1195d7cdba47cf1477b",
       "mode": "100644"
     },
     {
@@ -1021,8 +1027,8 @@
     },
     {
       "path": "release.json",
-      "size": 62,
-      "sha256": "d1ecae408b829e96e2383c311e7965aa4225bc7d6b588ddfd91af0f47447047a",
+      "size": 76,
+      "sha256": "3c5e966e94a1352bf5dbc31969650e9e743f07b06c11e87b05f103603314f146",
       "mode": "100644"
     },
     {
@@ -1039,8 +1045,8 @@
     },
     {
       "path": "scripts/canonical-package.mjs",
-      "size": 4325,
-      "sha256": "700d446f5f517e7ab6b757a9c7c564a8dbc95647a866f52d41e296d4a13952ad",
+      "size": 4685,
+      "sha256": "0ef7149931216e679918add0bc5c4c52467821c74c8f49aff3653137ba13e9e1",
       "mode": "100644"
     },
     {
@@ -1069,20 +1075,20 @@
     },
     {
       "path": "scripts/test-distribution.mjs",
-      "size": 7073,
-      "sha256": "a5279a8c6a01a1b86d59388d96fa70fb03a57d40b9e3882297632a6dc921d7d6",
+      "size": 8054,
+      "sha256": "41d2dd113e2294309da5a7b616506eb8f854f57226594c60962e2711ca89e811",
       "mode": "100644"
     },
     {
       "path": "scripts/test-resilience.mjs",
-      "size": 11801,
-      "sha256": "45c2dbe33c0b23ee8f15a21426cc20af9073a5894a82901cf834e4d5750590ea",
+      "size": 11925,
+      "sha256": "6353b2dbc043bcae1dfdf67847f012a60d8c34df061740e73bab53813a814289",
       "mode": "100644"
     },
     {
       "path": "scripts/test-work-modes-distribution.mjs",
-      "size": 10962,
-      "sha256": "3f271f659b640c504be8301e3d327544f8dd02ed27e458b7c247a78aed5b7a7f",
+      "size": 11021,
+      "sha256": "8da3424667b4028d222a0a7cb5f44a75fbb0f7da941144502d29ac0155828523",
       "mode": "100644"
     },
     {
@@ -1093,8 +1099,14 @@
     },
     {
       "path": "test/canonical-package.test.mjs",
-      "size": 1072,
-      "sha256": "25db1ee1ba357c94df0eb1c1719e2e48100cb669fc931712a943164fa7510cc1",
+      "size": 1575,
+      "sha256": "82ee245557468149131cd3c53b95107c35daa05362e1ecac097bc8f98d963491",
+      "mode": "100644"
+    },
+    {
+      "path": "test/runtime-bootstrap.test.mjs",
+      "size": 1431,
+      "sha256": "bedc81d53618fbe68c2b648069ea56d3a4c15e20f7786fd7a3c9e6699ac47a41",
       "mode": "100644"
     },
     {
