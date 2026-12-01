@@ -33,13 +33,11 @@ The agent should call `articulate_list_modes`, then `articulate_get_analysis` an
 `mode.id`, `mode.revision`, applied rules and omitted counts in the result.
 A connection check alone does not establish better answers.
 
-## Selection stays with the request or chat
+## Selection stays with the request
 
-Pass `modeRef` on each retrieval when the host cannot provide a reliable chat ID.
-`articulate_select_mode` remembers a choice only for an authenticated client,
-`sessionId` and project, after the user chooses it. Another chat or agent keeps
-its own choice. `modeRevision` can pin a profile revision. A local CLI default is
-optional and applies to one agent/project; a chat selection overrides it.
+Pass `modeRef` on each retrieval. Connected agents do not save chat selections or
+turn tool arguments into approval. `modeRevision` can pin a profile revision. A
+local CLI default is optional and applies to one agent/project.
 
 `modeRef: "none"` explicitly skips personalization. `modeRef: "legacy"` selects
 General and still requires General sharing. Unknown, revoked or deleted profiles
@@ -118,9 +116,9 @@ articulate workflow list --mode Work
 
 Use `--id WORKFLOW_ID --revision CURRENT_REVISION` to save the next revision.
 Changes require the current revision; stale edits fail instead of overwriting.
-Model analysis and source membership changes are local CLI operations, not MCP
-powers granted to an agent. Agents can propose scoped notes and save explicitly
-approved manual preferences or procedures; model proposals need local review.
+Model analysis, source membership, profile/procedure edits, deletion and sharing
+are local CLI operations, not MCP powers granted to an agent. Agents can submit an
+inactive project-scoped note proposal; every proposal needs local review.
 
 ## Storage, cache and deletion
 

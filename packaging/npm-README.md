@@ -131,6 +131,12 @@ Raw imported transcripts are not returned through MCP. Permitted summaries and
 preferences may be processed by the AI host you connect. Its independent file
 and shell tools remain governed by that host, not by Articulate's API grants.
 
+Connected agents cannot use MCP tool arguments as human approval. Creating,
+editing, reviewing or deleting profiles and procedures, importing sources and
+changing sharing stay in the local interactive `articulate` CLI. An approved
+client may submit only an inactive, project-scoped note proposal for later local
+review; it cannot approve, edit or activate that proposal through MCP.
+
 There is no automatic model download, cloud fallback or background import.
 Remote analysis requires separate explicit provider configuration and opt-in;
 it sends selected analysis input to that provider and is not local-only.

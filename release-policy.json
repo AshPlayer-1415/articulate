@@ -271,8 +271,8 @@
     },
     {
       "path": "apps/activity/src/shared-analysis.mjs",
-      "size": 9639,
-      "sha256": "2fd0dee6b8a519cf907f2acbf38bf91e0a4eb0c480bfc922728107696ea31218",
+      "size": 9631,
+      "sha256": "869bacdad0034e47097efd2ca561fedab835f70ddade1a4fb1bffc5a24c260bf",
       "mode": "100644"
     },
     {
@@ -415,14 +415,14 @@
     },
     {
       "path": "apps/mcp/src/server.mjs",
-      "size": 28224,
-      "sha256": "9bbab8ca8a924726107212dd0ed20810da9525f33520f238fb4035f729a65c81",
+      "size": 29612,
+      "sha256": "716aee0cedba0c0effc4dc730c65b42da928ee040e2132476d260c7d675d2160",
       "mode": "100755"
     },
     {
       "path": "apps/mcp/src/service.mjs",
-      "size": 43690,
-      "sha256": "6257fadcbf86c2ffa349a0838d106d084ef7f7c62ce8f993622266cd6daa56a9",
+      "size": 43556,
+      "sha256": "b261fa38e43bb0763760b2db7316285fe48752ad865f716fb55df60d453d14a8",
       "mode": "100644"
     },
     {
@@ -433,8 +433,8 @@
     },
     {
       "path": "apps/mcp/test/cross-session.test.mjs",
-      "size": 5113,
-      "sha256": "16649382f809f3cad45ec02bf6c1d0595062bbc43d1d46e5d0d7eabad2a29265",
+      "size": 4064,
+      "sha256": "c86235c65a773be5bf5d14813ca305261f40690ba7e0b31b4be57a39ffdbe1a2",
       "mode": "100644"
     },
     {
@@ -475,8 +475,8 @@
     },
     {
       "path": "apps/mcp/test/protocol.test.mjs",
-      "size": 8048,
-      "sha256": "763b949ad7794b187a9b3f7d5eb6d4a64145b8f40ee6f4e24f118f4da4a8ac45",
+      "size": 4723,
+      "sha256": "7ca48a23a6a18606a8e81822b1524769e1b9e9683dcd3002277bed08668d129c",
       "mode": "100644"
     },
     {
@@ -487,8 +487,8 @@
     },
     {
       "path": "apps/mcp/test/work-modes.test.mjs",
-      "size": 11622,
-      "sha256": "0096975ad99460ae25221348e846e46dedd75c2ae8454d0162dce36e63a31633",
+      "size": 10910,
+      "sha256": "662f422c5d3b08feed30bb2689247d1d8f56c0f9b7e8d77b13794a928c2af7de",
       "mode": "100644"
     },
     {
@@ -637,8 +637,8 @@
     },
     {
       "path": "docs/work-modes.md",
-      "size": 9433,
-      "sha256": "754422212200086069bfe965e0a351f9087ad970c32c50d4f8633f643d4dfb2d",
+      "size": 9256,
+      "sha256": "c586c3ba41ac827eb06da8b97040db142de5e46277f8e77f9257ed44af5507ec",
       "mode": "100644"
     },
     {
@@ -1009,8 +1009,8 @@
     },
     {
       "path": "packaging/npm-README.md",
-      "size": 12863,
-      "sha256": "f6c6c2660da4acb58a3658d774a6c8603a606859e43ce20d9ca2318d39db0fe0",
+      "size": 13247,
+      "sha256": "4d02e6e2a0a329f4988bef36c8bdfcb4f90d654d7e7e35e0f07f6f07000265c1",
       "mode": "100644"
     },
     {
@@ -1087,8 +1087,8 @@
     },
     {
       "path": "scripts/test-work-modes-distribution.mjs",
-      "size": 11021,
-      "sha256": "8da3424667b4028d222a0a7cb5f44a75fbb0f7da941144502d29ac0155828523",
+      "size": 12933,
+      "sha256": "e3ee906e7419773d288b784b8d5058e3d7f5a7f0e1afe59935723b31c238b13b",
       "mode": "100644"
     },
     {

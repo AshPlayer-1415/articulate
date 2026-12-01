@@ -40,61 +40,37 @@ async function choose(service, action, agree) {
   } finally {await window.close();}
 }
 
-test("device profile survives separate MCP host connections, approvals and revocation", {timeout:50000},async()=>{
+test("locally edited device profile survives read-only MCP host connections and revocation", {timeout:50000},async()=>{
   const dir=await mkdtemp(path.join(os.tmpdir(),"articulate-cross-chat-"));
   try {
-    // Chat 1: user opts in to assessment and answers the first question.
-    await connect(dir,async client=>{
-      const first=await tool(client,"articulate_start",{localStorageConsent:true});
-      assert.equal(first.error,false);
-      assert.equal(first.data.question.id,"background");
-      const second=await tool(client,"articulate_answer",{sessionId:first.data.sessionId,questionId:"background",answer:"Exploring linear algebra"});
-      assert.equal(second.data.question.id,"sentence_open");
-      const blocked=await tool(client,"articulate_review_profile",{});
-      assert.equal(blocked.error,true);
-    });
-
-    // Chat 2: profile and progress restored without remote sync.
-    await connect(dir,async client=>{
-      const state=await tool(client,"articulate_status",{});
-      assert.equal(state.data.hasProfile,true);
-      assert.equal(state.data.policySharingEnabled,false);
-      const question=await tool(client,"articulate_next",{});
-      assert.equal(question.data.question.id,"sentence_open");
-      for(let i=0;i<5;i++){
-        const current=await tool(client,"articulate_next",{});
-        const next=await tool(client,"articulate_answer",{sessionId:current.data.sessionId,questionId:current.data.question.id,skip:true,userRequestedSkip:true});
-        assert.equal(next.error,false);
-        if(i===4)assert.equal(next.data.completed,true);
-      }
-      const profilePolicy=await tool(client,"articulate_get_policy",{task:"concept"});
-      assert.equal(profilePolicy.error,true);
-    });
-
-    // Physical device approval happens in an independent, short-lived browser window.
     const service=new ArticulateLocalService(dir);
+    const first=await service.start({localStorageConsent:true});
+    assert.equal(first.question.id,"background");
+    await service.answer({sessionId:first.sessionId,questionId:"background",answer:"Exploring linear algebra"});
+    for(let i=0;i<5;i++){
+      const current=await service.next();
+      const next=await service.answer({sessionId:current.sessionId,questionId:current.question.id,skip:true,userRequestedSkip:true});
+      if(i===4)assert.equal(next.completed,true);
+    }
+    // Physical device approval remains an independent, short-lived browser window.
     await choose(service,"enable",true);
+    const review=await service.review();
+    assert.equal(review.confirmed,false);
+    assert.equal(review.dimensions.overview_first.provisionalScore,50);
+    const confirmed=await service.confirm({userApproved:true,confirmationPhrase:"CONFIRM ARTICULATE PROFILE"});
+    assert.equal(confirmed.confirmed,true);
 
-    // Chat 3: only now can an invoked AI host review and confirm.
+    // Connected hosts can read approved state but cannot supply approval for edits.
     await connect(dir,async client=>{
-      const review=await tool(client,"articulate_review_profile");
-      assert.equal(review.error,false);
-      assert.equal(review.data.confirmed,false);
-      assert.equal(review.data.dimensions.overview_first.provisionalScore,50);
-      const confirmed=await tool(client,"articulate_confirm_profile",{userApproved:true,confirmationPhrase:"CONFIRM ARTICULATE PROFILE"});
-      assert.equal(confirmed.data.confirmed,true);
-      const policy=await tool(client,"articulate_get_policy",{task:"concept"});
-      assert.equal(policy.error,false);
-      assert.equal(typeof policy.data.instructionText,"string");
-    });
-
-    // Chat 4: authorization and confirmed policy persist between host restarts.
-    await connect(dir,async client=>{
+      const names=(await client.listTools()).tools.map(item=>item.name);
+      for(const name of ["articulate_start","articulate_answer","articulate_confirm_profile","articulate_delete_local_data"])
+        assert(!names.includes(name));
       const status=await tool(client,"articulate_status");
       assert.equal(status.data.confirmed,true);
       assert.equal(status.data.policySharingEnabled,true);
       const policy=await tool(client,"articulate_get_policy",{task:"concept"});
       assert.equal(policy.error,false);
+      await assert.rejects(()=>tool(client,"articulate_confirm_profile",{userApproved:true,confirmationPhrase:"CONFIRM ARTICULATE PROFILE"}),/not found/);
     });
 
     // Device revocation takes effect for later calls with the same host storage.

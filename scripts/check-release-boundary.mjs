@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 export const ORIGIN='https://github.com/AshPlayer-1415/articulate.git';
 export const BASE='cfb7da3cb1287acc243058ef93a4538622e225a8';
-export const SOURCE_LIST_SHA256='4c3bb370aa8e1e1b117e21007b8876bf4eba24d1a81a477a5b6ebf89f34f35ff';
+export const SOURCE_LIST_SHA256='f943124dda6b0ff413ab1770874115a7fbaf194b10329ba1464c0e5fc15e5233';
 export const MANUAL_NPM_PUBLICATION={"name":"articulate-local","version":"0.0.1","publisher":"ash-player3.1415","registry":"https://registry.npmjs.org/","tag":"pilot","access":"public","artifactSha256":"46f6f18052ec673643577f3c077c23a9a67be902d6edb2269de101c9e78cc0fc","payloadFiles":7,"requiresSuccessfulCI":true,"successfulRuntimeCiRun":42185188318,"verifiedRuntimeArchiveSha256":"46f6f18052ec673643577f3c077c23a9a67be902d6edb2269de101c9e78cc0fc","runtimeServerSha256":"cd2ee8cc26c970eab8b962f44b88529ea3299d507cf2e706f23a0708059a5402","runtimeSourceCommit":"2a8958c1f5ac9b7dcbd394795e02d24926d67a96","nonRuntimeDelta":[],"ownerPublicationHold":false};
 export const CONTROLS=['AGENTS.md','release-policy.json','scripts/check-release-boundary.mjs','test/release-boundary.test.mjs'];
 export const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');

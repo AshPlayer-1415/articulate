@@ -102,12 +102,12 @@ export class ArticulateLocalService {
       storage: "local filesystem, no Articulate server",
       product: "Local articulation patterns and named styles. Preferences only — no ability ranking.",
       hostBootstrap: {
-        askUserFirst: "Ask whether you may read the projects and chats already visible in this host to learn how they want replies written.",
-        ifAllowed: "Read only that allowed context. Call articulate_pattern_kit. Save short notes with articulate_save_patterns after they approve. Do not paste transcripts. Use articulate_style_kit only for gaps the history does not answer.",
-        ifDeclined: "Skip the history read. Call articulate_style_kit and save only the names and response rules they confirm.",
+        askUserFirst: "Ask whether they want to use an already reviewed local profile for this task.",
+        ifAllowed: "Call articulate_list_modes, then retrieve only a locally granted profile with articulate_get_analysis and articulate_get_policy. Do not paste transcripts.",
+        ifDeclined: "Skip stored personalization. MCP clients cannot create, edit, approve, delete, import or share profiles.",
         afterConfirm: "Use articulate_get_policy. It applies saved patterns, then the named style or the default spine.",
-        deeperTune: "Quiz banks stay optional. articulate_start path=habit_first or path=full only if they ask for a deeper tune.",
-        defaultPath: "named_styles",
+        deeperTune: "Profile setup and editing stay in the local interactive articulate CLI.",
+        defaultPath: "reviewed_local_profile",
         habitSignals: listHabitSignalIds()
       },
       bundleVersion: ARTICULATE_VERSION,
